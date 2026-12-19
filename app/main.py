@@ -16,7 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app import ads, clock, crud, fog, notify, seed_data, state, voting
+from app import ads, broadsheet, clock, crud, fog, notify, seed_data, state, voting
 from app.auth import (
     MEMBER_VIEW_COOKIE,
     build_authorization_url,
@@ -2973,3 +2973,48 @@ async def season_recap_page(
             "ad": ad,
         },
     )
+
+
+# ---------------------------------------------------------------------------
+# Private Broadsheet editions (app/broadsheet.py). Unlinked; 404 unless the
+# feature is configured and the caller is the reader (or holds the upload token).
+# ---------------------------------------------------------------------------
+
+
+@app.put("/b/upload/{name}")
+async def broadsheet_upload(name: str, request: Request, db: AsyncSession = Depends(get_db)):
+    if not broadsheet.upload_allowed(request.headers.get("authorization")):
+        raise HTTPException(status_code=404)
+    if not broadsheet.NAME_RE.match(name):
+        raise HTTPException(status_code=400, detail="bad file name")
+    data = await request.body()
+    if not data or len(data) > broadsheet.MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="empty or too large")
+    await broadsheet.save_file(db, name, data)
+    return Response(status_code=204)
+
+
+@app.get("/b/")
+async def broadsheet_index(
+    user: User | None = Depends(get_user_or_none), db: AsyncSession = Depends(get_db)
+):
+    if user is None and settings.broadsheet_reader_email:
+        return RedirectResponse("/auth/login", status_code=302)
+    if not broadsheet.is_reader(user):
+        raise HTTPException(status_code=404)
+    names = await broadsheet.edition_names(db)
+    return HTMLResponse(broadsheet.index_html(names), headers=broadsheet.NO_INDEX)
+
+
+@app.get("/b/{name}")
+async def broadsheet_file(
+    name: str, user: User | None = Depends(get_user_or_none), db: AsyncSession = Depends(get_db)
+):
+    if user is None and settings.broadsheet_reader_email:
+        return RedirectResponse("/auth/login", status_code=302)
+    if not broadsheet.is_reader(user) or not broadsheet.NAME_RE.match(name):
+        raise HTTPException(status_code=404)
+    row = await broadsheet.load_file(db, name)
+    if row is None:
+        raise HTTPException(status_code=404)
+    return Response(row.data, media_type=row.content_type, headers=broadsheet.NO_INDEX)

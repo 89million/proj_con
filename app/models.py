@@ -7,6 +7,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -491,3 +492,17 @@ class AppSetting(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     ads_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+
+
+class BroadsheetFile(Base):
+    """One file of the owner's private Broadsheet news edition (see app/broadsheet.py):
+    an edition page (YYYY-MM-DD.html) or its map image, uploaded from the owner's Mac."""
+
+    __tablename__ = "broadsheet_files"
+
+    name: Mapped[str] = mapped_column(String, primary_key=True)
+    content_type: Mapped[str] = mapped_column(String, nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    uploaded_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now()
+    )
