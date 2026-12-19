@@ -338,10 +338,10 @@
       <h2 class="text-lg font-semibold text-forest-700 mb-3">Admin Controls</h2>
       <div class="flex flex-col sm:flex-row gap-4">
         {% if sorted_options %}
-          <form method="post" action="/meetup/finalize" class="flex gap-2">
+          <form method="post" action="/meetup/finalize" class="flex flex-wrap gap-2 min-w-0">
             <input type="hidden" name="return_to" value="{{ meetup_return }}" />
             <select name="option_id"
-                    class="border border-forest-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest-400 text-forest-900">
+                    class="min-w-0 max-w-full flex-1 border border-forest-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-forest-400 text-forest-900">
               {% for option in sorted_options %}
                 <option value="{{ option.id }}">
                   {{ option.event_datetime | localtz('%b %d %-I:%M %p') }} @ {{ option.location }} ({{ option.votes | length }} votes)
@@ -354,7 +354,7 @@
             </button>
           </form>
         {% endif %}
-        <form method="post" action="/meetup/deadline" class="flex gap-2">
+        <form method="post" action="/meetup/deadline" class="flex flex-wrap gap-2">
           <input type="hidden" name="return_to" value="{{ meetup_return }}" />
           <input type="date" name="deadline_date" required
                  value="{{ meetup.deadline | localdt('%Y-%m-%d') }}"
