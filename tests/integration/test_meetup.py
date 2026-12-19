@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import pytest_asyncio
 from sqlalchemy import func
 
+from app import clock
 from app.models import (
     Book,
     BracketMatchup,
@@ -534,7 +535,10 @@ async def test_option_dated_before_the_deadline_is_rejected(
 ):
     """A date inside the voting window could win and then already be past."""
     _, meetup, _, _ = complete_season_with_meetup
-    too_soon = meetup.deadline - timedelta(days=1)
+    # The form takes a club-local date: take the day before the deadline in club
+    # time. The UTC date failed every evening Pacific, when UTC is already a day
+    # ahead and 19:00 "that day" lands after the deadline.
+    too_soon = clock.to_local(meetup.deadline) - timedelta(days=1)
     async with make_client(engine, test_user) as client:
         resp = await client.post(
             "/meetup/option",
