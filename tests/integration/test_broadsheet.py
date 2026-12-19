@@ -1,4 +1,4 @@
-"""Private Broadsheet editions at /b/: upload with the token, read as the reader only."""
+"""Broadsheet editions at /b/: upload with the token, readable by signed-in members."""
 
 import pytest
 
@@ -11,8 +11,6 @@ AUTH = {"Authorization": f"Bearer {TOKEN}"}
 @pytest.fixture(autouse=True)
 def _configured(monkeypatch):
     monkeypatch.setattr("app.broadsheet.settings.broadsheet_upload_token", TOKEN)
-    monkeypatch.setattr("app.broadsheet.settings.broadsheet_reader_email", "User@Test.com")
-    monkeypatch.setattr("app.main.settings.broadsheet_reader_email", "User@Test.com")
 
 
 @pytest.fixture
@@ -98,9 +96,15 @@ async def test_upload_size_cap(anon):
     assert r.status_code == 413
 
 
-async def test_other_member_gets_404(other):
+async def test_any_member_can_read(other):
     await other.put("/b/upload/2026-12-18.html", content=b"x", headers=AUTH)
-    assert (await other.get("/b/")).status_code == 404
+    assert (await other.get("/b/")).status_code == 200
+    assert (await other.get("/b/2026-12-18.html")).status_code == 200
+
+
+async def test_deactivated_member_gets_404(other, test_admin, db):
+    await other.put("/b/upload/2026-12-18.html", content=b"x", headers=AUTH)
+    test_admin.is_active = False
     assert (await other.get("/b/2026-12-18.html")).status_code == 404
 
 
@@ -111,8 +115,6 @@ async def test_signed_out_goes_to_login(anon):
 
 async def test_off_when_unconfigured(reader, monkeypatch):
     monkeypatch.setattr("app.broadsheet.settings.broadsheet_upload_token", "")
-    monkeypatch.setattr("app.broadsheet.settings.broadsheet_reader_email", "")
-    monkeypatch.setattr("app.main.settings.broadsheet_reader_email", "")
     assert (
         await reader.put("/b/upload/2026-12-18.html", content=b"x", headers=AUTH)
     ).status_code == 404

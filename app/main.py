@@ -2976,8 +2976,8 @@ async def season_recap_page(
 
 
 # ---------------------------------------------------------------------------
-# Private Broadsheet editions (app/broadsheet.py). Unlinked; 404 unless the
-# feature is configured and the caller is the reader (or holds the upload token).
+# Broadsheet editions (app/broadsheet.py). Unlinked; members only; 404 when
+# the feature is off.
 # ---------------------------------------------------------------------------
 
 
@@ -2998,7 +2998,7 @@ async def broadsheet_upload(name: str, request: Request, db: AsyncSession = Depe
 async def broadsheet_index(
     user: User | None = Depends(get_user_or_none), db: AsyncSession = Depends(get_db)
 ):
-    if user is None and settings.broadsheet_reader_email:
+    if user is None and broadsheet.enabled():
         return RedirectResponse("/auth/login", status_code=302)
     if not broadsheet.is_reader(user):
         raise HTTPException(status_code=404)
@@ -3010,7 +3010,7 @@ async def broadsheet_index(
 async def broadsheet_file(
     name: str, user: User | None = Depends(get_user_or_none), db: AsyncSession = Depends(get_db)
 ):
-    if user is None and settings.broadsheet_reader_email:
+    if user is None and broadsheet.enabled():
         return RedirectResponse("/auth/login", status_code=302)
     if not broadsheet.is_reader(user) or not broadsheet.NAME_RE.match(name):
         raise HTTPException(status_code=404)

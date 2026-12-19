@@ -2,13 +2,13 @@
 
 Broadsheet (a separate program on the owner's Mac) builds an edition every few
 days and PUTs its HTML and map image to /b/upload/<name> with a bearer token.
-The files live in the broadsheet_files table, so redeploys keep them. Reading
-them at /b/ needs a signed-in session whose email is BROADSHEET_READER_EMAIL;
-anyone else gets a 404, as if the pages did not exist. Nothing in the club
-site links here, and every response asks search engines not to index it.
+The files live in the broadsheet_files table, so redeploys keep them. Any
+signed-in, active club member can read them at /b/ (the owner chose to share
+with the whole club). Nothing in the club site links here, and every response
+asks search engines not to index it.
 
-Both settings empty (the default) switch the whole feature off: every /b/ path
-answers 404.
+BROADSHEET_UPLOAD_TOKEN empty (the default) switches the whole feature off:
+every /b/ path answers 404.
 """
 
 import hmac
@@ -42,9 +42,12 @@ def upload_allowed(authorization: str | None) -> bool:
     return hmac.compare_digest(authorization[len("Bearer ") :].encode(), expected.encode())
 
 
+def enabled() -> bool:
+    return bool(settings.broadsheet_upload_token)
+
+
 def is_reader(user: User | None) -> bool:
-    reader = settings.broadsheet_reader_email.strip().lower()
-    return bool(reader) and user is not None and user.is_active and user.email.lower() == reader
+    return enabled() and user is not None and user.is_active
 
 
 async def save_file(db: AsyncSession, name: str, data: bytes) -> None:

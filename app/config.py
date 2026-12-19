@@ -21,11 +21,9 @@ class Settings(BaseSettings):
     discord_webhook_url: str = ""
     resend_api_key: str = ""
     resend_from_email: str = "thehereandnow@stumblingbookclub.com"
-    # Private Broadsheet editions at /b/ (app/broadsheet.py). Both empty = off.
-    # The upload token is shared with the owner's Mac; the reader email is the
-    # one Google account allowed to read them.
+    # Broadsheet editions at /b/ for signed-in members (app/broadsheet.py).
+    # The token is shared with the owner's Mac, which uploads them. Empty = off.
     broadsheet_upload_token: str = ""
-    broadsheet_reader_email: str = ""
     # Wall-clock timezone the club actually meets in. Everything is stored as
     # naive UTC and rendered through app.clock — this is the only place the
     # offset is declared.
