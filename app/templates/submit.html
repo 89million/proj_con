@@ -45,6 +45,8 @@
   {% endif %}
 
   <form method="post" action="/submit" class="mt-6 space-y-4 bg-white border border-forest-100 rounded-xl p-6 shadow-sm">
+    <!-- Cover of the suggestion picked below, if any; cleared when the title or author is edited. -->
+    <input type="hidden" id="cover_url" name="cover_url" value="" />
     <div class="relative">
       <label class="block text-sm font-medium text-forest-700 mb-1" for="title">Book Title</label>
       <input
@@ -171,6 +173,13 @@
 
   let debounceTimer = null;
 
+  // Typing changes the book, so a previously picked suggestion's cover no longer applies.
+  ['title', 'author'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', function() {
+      document.getElementById('cover_url').value = '';
+    });
+  });
+
   titleInput.addEventListener('input', function() {
     clearTimeout(debounceTimer);
     const q = this.value.trim();
@@ -190,7 +199,8 @@
           return '<li class="px-3 py-2 hover:bg-forest-50 cursor-pointer text-sm border-b border-forest-50 last:border-0 flex items-center gap-2"'
             + ' data-title="' + b.title.replace(/"/g, '&quot;') + '"'
             + ' data-author="' + b.author.replace(/"/g, '&quot;') + '"'
-            + ' data-pages="' + (b.page_count || '') + '">'
+            + ' data-pages="' + (b.page_count || '') + '"'
+            + ' data-cover="' + (b.cover_url || '') + '">'
             + cover
             + '<span>'
             + '<span class="font-medium text-forest-800">' + b.title + '</span>'
@@ -210,6 +220,7 @@
     document.getElementById('title').value = li.dataset.title;
     document.getElementById('author').value = li.dataset.author;
     if (li.dataset.pages) document.getElementById('page_count').value = li.dataset.pages;
+    document.getElementById('cover_url').value = li.dataset.cover || '';
     suggestions.classList.add('hidden');
   });
 
@@ -228,6 +239,7 @@
       document.getElementById('title').value = li.dataset.title;
       document.getElementById('author').value = li.dataset.author;
       document.getElementById('page_count').value = li.dataset.pages;
+      document.getElementById('cover_url').value = '';
       const desc = document.getElementById('description');
       if (desc && li.dataset.description) desc.value = li.dataset.description;
       // Scroll to the form

@@ -241,3 +241,35 @@ async def test_past_picks_hidden_after_submission(engine, db, test_user, test_ad
 
     assert resp.status_code == 200
     assert "Your past picks" not in resp.text
+
+
+async def test_submit_keeps_picked_suggestion_cover(client_as_user, active_season, db):
+    """A cover sent from a picked suggestion is kept, with no second lookup."""
+    cover = "https://covers.openlibrary.org/b/id/296165-L.jpg"
+    with patch("app.main.fetch_cover_url", new_callable=AsyncMock) as lookup:
+        resp = await client_as_user.post(
+            "/submit",
+            data={"title": "Picked", "author": "A", "page_count": 150, "cover_url": cover},
+        )
+    assert resp.status_code == 302
+    lookup.assert_not_called()
+    book = (await db.execute(select(Book).where(Book.title == "Picked"))).scalar_one()
+    assert book.cover_url == cover
+
+
+async def test_submit_ignores_untrusted_cover_url(client_as_user, active_season, db):
+    """Any other URL in cover_url is ignored and the server looks one up."""
+    looked_up = "https://covers.openlibrary.org/b/id/1-L.jpg"
+    with patch("app.main.fetch_cover_url", new_callable=AsyncMock, return_value=looked_up):
+        resp = await client_as_user.post(
+            "/submit",
+            data={
+                "title": "Sneaky",
+                "author": "A",
+                "page_count": 150,
+                "cover_url": "https://evil.example/x.jpg",
+            },
+        )
+    assert resp.status_code == 302
+    book = (await db.execute(select(Book).where(Book.title == "Sneaky"))).scalar_one()
+    assert book.cover_url == looked_up

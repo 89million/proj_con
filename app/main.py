@@ -3,6 +3,7 @@
 import asyncio
 import html as _html
 import math
+import re
 import statistics
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -437,6 +438,7 @@ async def submit_book(
     author: str = Form(...),
     page_count: int = Form(...),
     description: str | None = Form(None),
+    cover_url: str | None = Form(None),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_user),
 ):
@@ -491,7 +493,8 @@ async def submit_book(
             },
         )
 
-    cover_url = await fetch_cover_url(title, author)
+    # A picked suggestion already carries its cover; otherwise look one up.
+    cover_url = trusted_cover_url(cover_url) or await fetch_cover_url(title, author)
     await crud.create_book(
         db,
         title,
@@ -1300,23 +1303,81 @@ def _cover_url_from_id(cover_i: int | None) -> str | None:
     return f"https://covers.openlibrary.org/b/id/{cover_i}-L.jpg"
 
 
+# Only covers we built ourselves from an OpenLibrary cover id are trusted when
+# a browser sends one back (the submit form keeps the picked suggestion's cover).
+_OPENLIBRARY_COVER_RE = re.compile(r"^https://covers\.openlibrary\.org/b/id/\d+-L\.jpg$")
+
+
+def trusted_cover_url(url: str | None) -> str | None:
+    """`url` if it is an OpenLibrary cover URL in the shape we build, else None."""
+    url = (url or "").strip()
+    return url if _OPENLIBRARY_COVER_RE.match(url) else None
+
+
+def _name_tokens(name: str) -> list[str]:
+    """Lowercase name parts, apostrophes and punctuation dropped: "Flann O'Brien"
+    -> ["flann", "obrien"]. Short parts (initials, "de") are skipped."""
+    parts = [re.sub(r"[^a-z0-9]", "", p) for p in name.lower().split()]
+    return [p for p in parts if len(p) >= 3]
+
+
+def _pick_cover(docs: list[dict], author: str, *, require_author: bool) -> str | None:
+    """First result that has a cover. When the search ignored the author
+    (title-only fallback), also require one part of the typed author's name to
+    appear in the result's authors, so a same-titled stranger doesn't win."""
+    wanted = _name_tokens(author)
+    for doc in docs:
+        if not doc.get("cover_i"):
+            continue
+        if require_author and wanted:
+            have = re.sub(r"[^a-z0-9]", "", " ".join(doc.get("author_name") or []).lower())
+            if not any(token in have for token in wanted):
+                continue
+        return _cover_url_from_id(doc["cover_i"])
+    return None
+
+
 async def fetch_cover_url(title: str, author: str) -> str | None:
-    """Look up a book cover on OpenLibrary by title (+author). Best-effort: returns
-    None on any failure so a missing cover never blocks a submission."""
-    title = title.strip()
+    """Look up a book cover on OpenLibrary. Best-effort: returns None on any
+    failure so a missing cover never blocks a submission.
+
+    The search is literal, so a typo or missing apostrophe in the author
+    ("Flann OBrien") or a subtitle in the title finds nothing. Try, in order,
+    stopping at the first cover: title + author, the title without its
+    subtitle + author, then the title alone (checked against the author's name).
+    """
+    title = " ".join(title.split())
+    author = " ".join(author.split())
     if not title:
         return None
-    params = {"title": title, "lang": "eng", "limit": 1, "fields": "cover_i"}
-    if author.strip():
-        params["author"] = author.strip()
+    short_title = re.split(r"\s*[:(]", title, maxsplit=1)[0].strip() or title
+
+    attempts = [(title, author)]
+    if short_title != title:
+        attempts.append((short_title, author))
+    if author:
+        attempts.append((short_title, ""))
+
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.get("https://openlibrary.org/search.json", params=params)
-            resp.raise_for_status()
-            docs = resp.json().get("docs", [])
+            for query_title, query_author in attempts:
+                params = {
+                    "title": query_title,
+                    "lang": "eng",
+                    "limit": 5,
+                    "fields": "cover_i,author_name",
+                }
+                if query_author:
+                    params["author"] = query_author
+                resp = await client.get("https://openlibrary.org/search.json", params=params)
+                resp.raise_for_status()
+                docs = resp.json().get("docs", [])
+                url = _pick_cover(docs, author, require_author=not query_author)
+                if url:
+                    return url
     except Exception:
         return None
-    return _cover_url_from_id(docs[0].get("cover_i")) if docs else None
+    return None
 
 
 async def backfill_book_covers(db: AsyncSession, *, sleep_seconds: float = 0.0) -> tuple[int, int]:
