@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-{#- An admin previewing a make-over look gets data-look/data-shade, which
-    app/static/looks.css keys off. Everyone else gets the classic page. #}
-{%- set look = user.look if user else None %}
+{#- The look (app/looks.py) sets data-look/data-shade, which
+    app/static/looks.css keys off. None means the classic green site. #}
+{%- set look = user.look if user else DEFAULT_LOOK %}
 {%- macro look_switch(select_id, label_class) %}
           <form method="post" action="/admin/look" class="inline-flex items-center gap-1.5">
             <input type="hidden" name="return_to" value="{{ request.url.path }}" />
             <label for="{{ select_id }}" class="{{ label_class }}">Look</label>
             <select id="{{ select_id }}" name="look" onchange="this.form.submit()"
-                    title="Preview a make-over look. Only you see it."
+                    title="Switch your own view between looks. Only you see the change."
                     class="look-select bg-forest-600 text-white border border-forest-500 rounded px-1.5 py-0.5 text-xs">
-              <option value="">Classic</option>
+              <option value="classic"{% if not look %} selected{% endif %}>Classic</option>
               {%- for option in LOOKS.values() %}
               <option value="{{ option.key }}"{% if look and look.key == option.key %} selected{% endif %}>{{ option.label }}</option>
               {%- endfor %}

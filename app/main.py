@@ -84,6 +84,7 @@ templates.env.filters["unescape"] = _html.unescape
 templates.env.globals["ALL_ADS"] = ads.ADS
 templates.env.globals["LOOKS"] = looks.LOOKS
 templates.env.globals["LOOK_FONT_URLS"] = looks.FONT_URLS
+templates.env.globals["DEFAULT_LOOK"] = looks.default_look()
 # Exposed so the admin panel can describe the real cadence rather than a
 # hardcoded claim — the old copy promised "2–3x/week max", which the code has
 # never enforced.
@@ -2544,18 +2545,19 @@ async def set_look(
 ):
     """Switch this admin's own view between the make-over looks.
 
-    Styling only, and only for the admin who sets it: members never see a
-    look, and an unknown or empty value goes back to the classic look.
+    Styling only, and only for the admin who sets it. "classic" picks the
+    original site; an unknown or empty value goes back to the site default.
     """
     path = return_to if return_to.startswith("/") and not return_to.startswith("//") else "/"
     response = RedirectResponse(path, status_code=302)
     chosen = looks.resolve(look)
-    if chosen is None:
+    value = looks.CLASSIC if look == looks.CLASSIC else (chosen.key if chosen else None)
+    if value is None:
         response.delete_cookie(looks.LOOK_COOKIE, path="/")
     else:
         response.set_cookie(
             looks.LOOK_COOKIE,
-            chosen.key,
+            value,
             path="/",
             httponly=True,
             samesite="lax",
