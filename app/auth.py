@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.looks import LOOK_COOKIE
 from app.models import User
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -146,4 +147,5 @@ async def get_current_user(request: Request, db: AsyncSession) -> User | None:
     user = result.scalar_one_or_none()
     if user is not None:
         user.member_view = request.cookies.get(MEMBER_VIEW_COOKIE) == "1"
+        user.look_choice = request.cookies.get(LOOK_COOKIE)
     return user

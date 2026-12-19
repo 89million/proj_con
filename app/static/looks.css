@@ -1,0 +1,332 @@
+/* Make-over looks: admin-only previews of the design mockups (app/looks.py).
+ *
+ * Loaded only when an admin has a look switched on. base.html then points
+ * every forest-*, sound-* and white Tailwind utility at the variables below,
+ * so each palette repaints the whole app without touching page templates.
+ * The rules after the palettes add the parts color can't: type, edges,
+ * shadows, the nav, and readable form fields in the dark shades.
+ *
+ * Specificity note: Tailwind's CDN injects its styles after this file, so
+ * every rule here is prefixed with html[data-look...] to win over a single
+ * utility class.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Palettes (forest = the neutral ink scale, sound = the pink)         */
+/* ------------------------------------------------------------------ */
+
+html[data-look=late][data-shade=light] {
+  --look-bg: #ecebe3;
+  --look-white: 251 250 245;
+  --forest-50: 228 226 216; --forest-100: 217 215 203; --forest-200: 190 188 176;
+  --forest-300: 138 136 126; --forest-400: 107 105 95; --forest-500: 72 72 63;
+  --forest-600: 38 38 31; --forest-700: 20 20 15; --forest-800: 20 20 15; --forest-900: 11 11 8;
+  --sound-50: 252 237 242; --sound-100: 247 214 224; --sound-200: 240 171 193;
+  --sound-300: 233 123 158; --sound-400: 216 32 90; --sound-500: 208 29 85;
+  --sound-600: 181 23 74; --sound-700: 143 15 57; --sound-800: 94 8 37; --sound-900: 46 4 18;
+  --line: 20 20 15; --hard: 20 20 15;
+  --pink: 224 36 94; --pinkt: 181 23 74; --onpink: 255 255 255;
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 0 0 0 -.5'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --noise-blend: multiply;
+}
+
+html[data-look=late][data-shade=dark] {
+  --look-bg: #10100e;
+  --look-white: 26 26 23;
+  --forest-50: 36 36 33; --forest-100: 46 46 42; --forest-200: 82 82 75;
+  --forest-300: 125 123 113; --forest-400: 160 158 146; --forest-500: 189 187 174;
+  --forest-600: 222 220 209; --forest-700: 242 240 230; --forest-800: 242 240 230; --forest-900: 250 249 243;
+  --sound-50: 42 16 25; --sound-100: 59 22 39; --sound-200: 92 32 56;
+  --sound-300: 163 58 99; --sound-400: 255 107 155; --sound-500: 255 79 139;
+  --sound-600: 255 128 169; --sound-700: 255 168 196; --sound-800: 255 208 223; --sound-900: 255 233 240;
+  --line: 242 240 230; --hard: 255 79 139;
+  --pink: 255 79 139; --pinkt: 255 128 169; --onpink: 20 8 13;
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5 0 0 0 -.62'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --noise-blend: screen;
+}
+
+html[data-look=twoink][data-shade=light] {
+  --look-bg: #f6f5f0;
+  --look-white: 246 245 240;
+  --forest-50: 236 235 228; --forest-100: 226 224 216; --forest-200: 212 210 200;
+  --forest-300: 140 138 130; --forest-400: 110 108 102; --forest-500: 92 91 85;
+  --forest-600: 20 20 19; --forest-700: 20 20 19; --forest-800: 20 20 19; --forest-900: 20 20 19;
+  --sound-50: 255 240 246; --sound-100: 255 217 232; --sound-200: 255 176 207;
+  --sound-300: 255 127 177; --sound-400: 212 0 106; --sound-500: 255 59 141;
+  --sound-600: 194 0 90; --sound-700: 154 0 71; --sound-800: 102 0 48; --sound-900: 51 0 24;
+  --line: 20 20 19; --hard: 20 20 19;
+  --pink: 255 59 141; --pinkt: 194 0 90; --onpink: 20 20 19;
+}
+
+html[data-look=twoink][data-shade=dark] {
+  --look-bg: #0f0f0e;
+  --look-white: 15 15 14;
+  --forest-50: 25 25 23; --forest-100: 34 34 31; --forest-200: 66 65 60;
+  --forest-300: 120 118 110; --forest-400: 157 155 147; --forest-500: 169 167 159;
+  --forest-600: 239 237 230; --forest-700: 239 237 230; --forest-800: 239 237 230; --forest-900: 239 237 230;
+  --sound-50: 38 16 26; --sound-100: 58 22 40; --sound-200: 90 31 60;
+  --sound-300: 168 56 108; --sound-400: 255 138 189; --sound-500: 255 79 154;
+  --sound-600: 255 138 189; --sound-700: 255 179 212; --sound-800: 255 214 232; --sound-900: 255 238 245;
+  --line: 239 237 230; --hard: 239 237 230;
+  --pink: 255 79 154; --pinkt: 255 138 189; --onpink: 15 15 14;
+}
+
+html[data-look=annotated][data-shade=light] {
+  --look-bg: #1d221e;
+  --cloth: #1d221e; --clothink: #e8e3d6;
+  --look-white: 251 249 244;
+  --forest-50: 241 237 226; --forest-100: 231 225 211; --forest-200: 217 211 197;
+  --forest-300: 145 139 127; --forest-400: 122 116 105; --forest-500: 107 102 93;
+  --forest-600: 43 41 37; --forest-700: 29 34 30; --forest-800: 29 27 24; --forest-900: 29 27 24;
+  --sound-50: 255 240 246; --sound-100: 255 214 231; --sound-200: 255 173 208;
+  --sound-300: 255 128 181; --sound-400: 212 0 102; --sound-500: 255 72 150;
+  --sound-600: 196 0 91; --sound-700: 156 0 72; --sound-800: 102 0 48; --sound-900: 51 0 26;
+  --line: 29 27 24;
+  --pink: 255 72 150; --pinkt: 196 0 91; --onpink: 29 27 24;
+  --gut: rgb(60 45 15 / .10);
+}
+
+html[data-look=annotated][data-shade=dark] {
+  --look-bg: #0b0c0b;
+  --cloth: #0b0c0b; --clothink: #d9d3c5;
+  --look-white: 29 28 25;
+  --forest-50: 38 36 32; --forest-100: 46 44 39; --forest-200: 74 72 66;
+  --forest-300: 125 120 109; --forest-400: 154 148 136; --forest-500: 168 162 149;
+  --forest-600: 217 211 197; --forest-700: 236 230 218; --forest-800: 236 230 218; --forest-900: 245 240 230;
+  --sound-50: 43 20 32; --sound-100: 61 26 44; --sound-200: 94 36 66;
+  --sound-300: 176 68 121; --sound-400: 255 143 194; --sound-500: 255 90 162;
+  --sound-600: 255 143 194; --sound-700: 255 182 215; --sound-800: 255 217 234; --sound-900: 255 240 247;
+  --line: 236 230 218;
+  --pink: 255 90 162; --pinkt: 255 143 194; --onpink: 20 19 17;
+  --gut: rgb(0 0 0 / .45);
+}
+
+/* Type */
+html[data-look=late], html[data-look=twoink] {
+  --look-serif: "Gloock", Georgia, "Times New Roman", serif;
+  --look-sans: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --look-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+html[data-look=annotated] {
+  --look-serif: "EB Garamond", Garamond, "Times New Roman", serif;
+  --look-sans: "EB Garamond", Garamond, "Times New Roman", serif;
+  --look-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --look-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared by every look                                                */
+/* ------------------------------------------------------------------ */
+
+html[data-shade=light] { color-scheme: light; }
+html[data-shade=dark] { color-scheme: dark; }
+html[data-look] { background-color: var(--look-bg); }
+html[data-look] body { background-color: var(--look-bg); }
+
+/* Form fields get an explicit surface and ink, so what you type always
+   shows. (Browsers otherwise paint inputs white, which in a dark shade
+   leaves light text on a white box.) Fields that set their own bg-* keep it. */
+html[data-look] :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=submit], [type=button]), textarea, select):not([class*="bg-"]) {
+  background-color: rgb(var(--look-white));
+  color: rgb(var(--forest-900));
+}
+html[data-look] ::placeholder { color: rgb(var(--forest-400)); opacity: 1; }
+html[data-look] ::selection { background: rgb(var(--sound-200)); color: rgb(var(--forest-900)); }
+
+/* Your marks are pink: focus rings, selection rings, ticks and radios. */
+html[data-look] .ring-forest-400,
+html[data-look] .focus\:ring-forest-400:focus { --tw-ring-color: rgb(var(--pink)); }
+html[data-look] :is(.accent-forest-600, input[type=checkbox], input[type=radio], input[type=range]) { accent-color: rgb(var(--pink)); }
+
+/* Pink as text needs the darker "text" pink in the light shades. */
+html[data-shade=light]:is([data-look=twoink], [data-look=annotated]) :is(.text-sound-400, .text-sound-500) { color: rgb(var(--pinkt)); }
+html[data-shade=light]:is([data-look=twoink], [data-look=annotated]) .bg-sound-500.text-white { color: rgb(var(--onpink)); }
+
+/* The faintest text (authors in brackets, "vs", knocked-out books) is
+   nearly invisible in classic; lift it one step. Leaves alone anything
+   that darkens on hover (empty stars, the idea vote arrow). */
+html[data-look] .text-forest-200:not([class*="hover:text-"]) { color: rgb(var(--forest-300)); }
+
+/* Colors hard-coded in page styles */
+html[data-look] .sortable-ghost { background: rgb(var(--sound-50)); border-color: rgb(var(--pink)); }
+html[data-look] path[stroke="#acd9a4"] { stroke: rgb(var(--forest-300)); }
+html[data-look] path[stroke="#d4e8d0"] { stroke: rgb(var(--forest-200)); }
+
+/* Status colors (errors, warnings, admin purple) aren't part of the
+   palette. In the dark shades their pale fills would glare, so tint them. */
+html[data-shade=dark] :is(.bg-red-50, .bg-red-100, .bg-red-50\/50) { background-color: rgb(248 113 113 / .13); }
+html[data-shade=dark] :is(.bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-yellow-50\/50, .bg-orange-50\/40, .bg-orange-100) { background-color: rgb(251 191 36 / .13); }
+html[data-shade=dark] :is(.bg-green-100, .bg-emerald-50, .bg-emerald-50\/40) { background-color: rgb(74 222 128 / .12); }
+html[data-shade=dark] .bg-purple-50 { background-color: rgb(192 132 252 / .13); }
+html[data-shade=dark] .bg-blue-100 { background-color: rgb(96 165 250 / .14); }
+html[data-shade=dark] :is(.bg-gray-50, .bg-gray-100, .bg-stone-100) { background-color: rgb(255 255 255 / .06); }
+html[data-shade=dark] :is(.text-red-400, .text-red-500, .text-red-600, .text-red-700) { color: #fca5a5; }
+html[data-shade=dark] :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-orange-700) { color: #fcd34d; }
+html[data-shade=dark] :is(.text-green-600, .text-green-700) { color: #86efac; }
+html[data-shade=dark] :is(.text-purple-500, .text-purple-600) { color: #d8b4fe; }
+html[data-shade=dark] .text-blue-700 { color: #93c5fd; }
+html[data-shade=dark] :is(.text-gray-500, .text-stone-500) { color: rgb(var(--forest-400)); }
+html[data-shade=dark] :is(.border-red-100, .border-red-200, .border-red-300) { border-color: rgb(248 113 113 / .4); }
+html[data-shade=dark] :is(.border-amber-200, .border-amber-300) { border-color: rgb(251 191 36 / .4); }
+html[data-shade=dark] :is(.border-purple-100, .border-purple-200, .border-purple-400) { border-color: rgb(192 132 252 / .45); }
+html[data-shade=dark] .border-gray-100 { border-color: rgb(255 255 255 / .1); }
+/* "white" is repainted dark in the dark shades; keep real white on the
+   few saturated fills that aren't. */
+html[data-shade=dark] :is(.bg-purple-500, .bg-purple-600, .bg-red-500, .bg-red-600, .bg-amber-500).text-white { color: #fff; }
+
+/* ------------------------------------------------------------------ */
+/* Late edition and Two-ink: hard edges, Gloock, mono labels          */
+/* ------------------------------------------------------------------ */
+
+html:is([data-look=late], [data-look=twoink]) [class*="rounded"]:not(.rounded-full) { border-radius: 0; }
+html:is([data-look=late], [data-look=twoink]) :is(h1, h2, h3, .font-serif) {
+  font-family: var(--look-serif);
+  font-weight: 400;
+  letter-spacing: -.01em;
+  font-synthesis: style; /* Gloock has one weight: never fake bold */
+}
+html:is([data-look=late], [data-look=twoink]) .uppercase { font-family: var(--look-mono); letter-spacing: .06em; }
+
+html:is([data-look=late], [data-look=twoink]) .site-nav {
+  background: rgb(var(--look-white));
+  color: rgb(var(--forest-900));
+  border-bottom: 2px solid rgb(var(--line));
+  box-shadow: none;
+}
+html:is([data-look=late], [data-look=twoink]) .site-nav :is(.text-white, button):not(.look-select) { color: inherit; }
+html:is([data-look=late], [data-look=twoink]) .site-nav .border-forest-600 { border-color: rgb(var(--line)); }
+html:is([data-look=late], [data-look=twoink]) .site-nav a.font-serif { font-size: 1.5rem; }
+
+/* Covers print in grayscale and come up in color under your pointer. */
+html:is([data-look=late], [data-look=twoink]) img[alt^="Cover of"] { filter: grayscale(1) contrast(1.15); transition: filter .25s; }
+html:is([data-look=late], [data-look=twoink]) img[alt^="Cover of"]:hover,
+html:is([data-look=late], [data-look=twoink]) :hover > img[alt^="Cover of"] { filter: none; }
+
+/* Late edition: hard offset shadows, black rules, paper grain */
+html[data-look=late] :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl):not(.rounded-full) {
+  --tw-shadow: 3px 3px 0 rgb(var(--hard));
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+html[data-look=late] :is(.border-forest-200, .border-forest-300) { border-color: rgb(var(--line)); }
+html[data-look=late] :is(button, a, input[type=submit]):is(.bg-forest-500, .bg-forest-600, .bg-forest-700) {
+  box-shadow: 3px 3px 0 rgb(var(--pink));
+}
+html[data-look=late] :is(button, a, input[type=submit]):is(.bg-forest-500, .bg-forest-600, .bg-forest-700):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 rgb(var(--pink));
+}
+html[data-look=late] .site-nav a[href="/admin"] { background: rgb(var(--pink)); color: rgb(var(--onpink)); box-shadow: none; }
+html[data-look=late] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background-image: var(--noise);
+  mix-blend-mode: var(--noise-blend);
+  opacity: .2;
+}
+
+/* Two-ink: sections under rules instead of boxes; only pressable things
+   cast a (hard) shadow; headings overprint in pink. */
+html[data-look=twoink] :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl) {
+  --tw-shadow: 0 0 #0000;
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+html[data-look=twoink] main :is(div, section, li, article).bg-white.border {
+  border-width: 1.5px 0 0;
+  border-color: rgb(var(--line));
+}
+html[data-look=twoink] :is(button, a, input[type=submit]):is(.bg-forest-500, .bg-forest-600, .bg-forest-700, .bg-sound-500) {
+  background-color: rgb(var(--pink));
+  color: rgb(var(--onpink));
+  border: 1.5px solid rgb(var(--line));
+  box-shadow: 3px 3px 0 rgb(var(--hard));
+}
+html[data-look=twoink] :is(button, a, input[type=submit]):is(.bg-forest-500, .bg-forest-600, .bg-forest-700, .bg-sound-500):hover { filter: brightness(1.06); }
+html[data-look=twoink] :is(button, a, input[type=submit]):is(.bg-forest-500, .bg-forest-600, .bg-forest-700, .bg-sound-500):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 rgb(var(--hard));
+}
+html[data-look=twoink] main h1 { text-shadow: .05em .05em 0 rgb(var(--pink) / .55); }
+
+/* ------------------------------------------------------------------ */
+/* Annotated: a paper page on book cloth, set in Garamond              */
+/* ------------------------------------------------------------------ */
+
+html[data-look=annotated] { font-size: 17px; }
+html[data-look=annotated] body {
+  background-color: var(--cloth);
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / .028) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / .12) 0 1px, transparent 1px 4px);
+  font-variant-numeric: oldstyle-nums;
+}
+html[data-look=annotated] main {
+  position: relative;
+  margin-top: 28px;
+  margin-bottom: 56px;
+  padding: 44px clamp(18px, 5vw, 56px) 56px;
+  background-color: rgb(var(--look-white));
+  background-image: linear-gradient(90deg, var(--gut), transparent 36px);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .25), 0 26px 50px -26px rgb(0 0 0 / .7);
+}
+/* the ribbon bookmark */
+html[data-look=annotated] main::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: clamp(18px, 6vw, 64px);
+  width: 14px;
+  height: 66px;
+  background: rgb(var(--pink));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+@media (max-width: 767px) {
+  html[data-look=annotated] main { margin: 14px 8px 32px; }
+}
+html[data-look=annotated] :is(h1, h2, h3) { font-weight: 500; letter-spacing: -.005em; }
+html[data-look=annotated] .uppercase {
+  text-transform: none;
+  font-variant-caps: all-small-caps;
+  letter-spacing: .08em;
+  font-size: 1.08em;
+}
+html[data-look=annotated] [class*="rounded"]:not(.rounded-full) { border-radius: 2px; }
+html[data-look=annotated] :is(.shadow-sm, .shadow, .shadow-md):not(img) {
+  --tw-shadow: 0 1px 2px rgb(0 0 0 / .07);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+html[data-look=annotated] :is(button, a, input[type=submit]):is(.bg-forest-500, .bg-forest-600, .bg-forest-700, .bg-sound-500) {
+  background-color: rgb(var(--pink));
+  color: rgb(var(--onpink));
+}
+html[data-look=annotated] :is(button, a, input[type=submit]):is(.bg-forest-500, .bg-forest-600, .bg-forest-700, .bg-sound-500):hover { filter: brightness(1.06); }
+
+/* You write in pink pen. */
+html[data-look=annotated] :is(input[type=text], input:not([type]), textarea):not([class*="bg-"]) {
+  font-family: var(--look-hand);
+  font-size: 1.3em;
+  line-height: 1.25;
+  color: rgb(var(--pinkt));
+  background-color: transparent;
+}
+html[data-look=annotated] input[type=text]:not([class*="bg-"], .border-0) {
+  border-width: 0 0 1.5px;
+  border-color: rgb(var(--forest-800));
+  border-radius: 0;
+}
+
+html[data-look=annotated] .site-nav {
+  background: transparent;
+  color: var(--clothink);
+  border-bottom: 1px solid rgb(255 255 255 / .08);
+  box-shadow: none;
+}
+html[data-look=annotated] .site-nav :is(.text-white, button):not(.look-select) { color: inherit; }
+html[data-look=annotated] .site-nav a.font-serif { font-style: italic; font-weight: 500; font-size: 1.45rem; }
+html[data-look=annotated] .site-nav .border-forest-600 { border-color: rgb(255 255 255 / .12); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-look] img[alt^="Cover of"] { transition: none; }
+}

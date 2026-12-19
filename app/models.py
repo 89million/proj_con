@@ -16,6 +16,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.looks import Look
+from app.looks import resolve as resolve_look
 
 
 class SeasonState(str, enum.Enum):
@@ -60,6 +62,18 @@ class User(Base):
         as a regular member. Server-side authorization always checks is_admin.
         """
         return self.is_admin and not getattr(self, "member_view", False)
+
+    @property
+    def look(self) -> Look | None:
+        """The make-over look this admin is previewing, or None for classic.
+
+        `look_choice` is a transient per-request value (set from a cookie in
+        get_current_user, never persisted). Non-admins always get None, so a
+        stray cookie can never restyle the site for a member.
+        """
+        if not self.is_admin:
+            return None
+        return resolve_look(getattr(self, "look_choice", None))
 
     books: Mapped[list["Book"]] = relationship("Book", back_populates="submitter")
     borda_votes: Mapped[list["BordaVote"]] = relationship("BordaVote", back_populates="user")

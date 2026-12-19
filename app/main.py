@@ -16,7 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app import ads, broadsheet, clock, crud, fog, notify, seed_data, state, voting
+from app import ads, broadsheet, clock, crud, fog, looks, notify, seed_data, state, voting
 from app.auth import (
     MEMBER_VIEW_COOKIE,
     build_authorization_url,
@@ -81,6 +81,8 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 templates.env.filters["unescape"] = _html.unescape
 templates.env.globals["ALL_ADS"] = ads.ADS
+templates.env.globals["LOOKS"] = looks.LOOKS
+templates.env.globals["LOOK_FONT_URLS"] = looks.FONT_URLS
 # Exposed so the admin panel can describe the real cadence rather than a
 # hardcoded claim — the old copy promised "2–3x/week max", which the code has
 # never enforced.
@@ -2470,6 +2472,34 @@ async def toggle_member_view(
             response.set_cookie(
                 MEMBER_VIEW_COOKIE, "1", path="/", httponly=True, max_age=60 * 60 * 24 * 30
             )
+    return response
+
+
+@app.post("/admin/look", response_class=HTMLResponse)
+async def set_look(
+    look: str = Form(""),
+    return_to: str = Form("/"),
+    user: User = Depends(require_admin),
+):
+    """Switch this admin's own view between the make-over looks.
+
+    Styling only, and only for the admin who sets it: members never see a
+    look, and an unknown or empty value goes back to the classic look.
+    """
+    path = return_to if return_to.startswith("/") and not return_to.startswith("//") else "/"
+    response = RedirectResponse(path, status_code=302)
+    chosen = looks.resolve(look)
+    if chosen is None:
+        response.delete_cookie(looks.LOOK_COOKIE, path="/")
+    else:
+        response.set_cookie(
+            looks.LOOK_COOKIE,
+            chosen.key,
+            path="/",
+            httponly=True,
+            samesite="lax",
+            max_age=60 * 60 * 24 * 90,
+        )
     return response
 
 

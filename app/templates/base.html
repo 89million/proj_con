@@ -1,5 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+{#- An admin previewing a make-over look gets data-look/data-shade, which
+    app/static/looks.css keys off. Everyone else gets the classic page. #}
+{%- set look = user.look if user else None %}
+{%- macro look_switch(select_id, label_class) %}
+          <form method="post" action="/admin/look" class="inline-flex items-center gap-1.5">
+            <input type="hidden" name="return_to" value="{{ request.url.path }}" />
+            <label for="{{ select_id }}" class="{{ label_class }}">Look</label>
+            <select id="{{ select_id }}" name="look" onchange="this.form.submit()"
+                    title="Preview a make-over look. Only you see it."
+                    class="look-select bg-forest-600 text-white border border-forest-500 rounded px-1.5 py-0.5 text-xs">
+              <option value="">Classic</option>
+              {%- for option in LOOKS.values() %}
+              <option value="{{ option.key }}"{% if look and look.key == option.key %} selected{% endif %}>{{ option.label }}</option>
+              {%- endfor %}
+            </select>
+            <noscript><button type="submit" class="text-xs underline">Go</button></noscript>
+          </form>
+{%- endmacro %}
+<html lang="en"{% if look %} data-look="{{ look.family }}" data-shade="{{ look.shade }}"{% endif %}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -45,6 +63,38 @@
       },
     }
   </script>
+  {% if look %}
+  <link href="{{ LOOK_FONT_URLS[look.family] }}" rel="stylesheet" />
+  <script>
+    // Admin look preview: every forest/sound/white utility reads its color
+    // from a CSS variable, so looks.css can repaint the whole app per look.
+    (function () {
+      var steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+      function scale(name) {
+        var out = {};
+        steps.forEach(function (k) { out[k] = 'rgb(var(--' + name + '-' + k + ') / <alpha-value>)'; });
+        return out;
+      }
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['var(--look-serif)'],
+              sans: ['var(--look-sans)'],
+              mono: ['var(--look-mono)'],
+            },
+            colors: {
+              forest: scale('forest'),
+              sound: scale('sound'),
+              white: 'rgb(var(--look-white) / <alpha-value>)',
+            },
+          },
+        },
+      };
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/looks.css?v=1" />
+  {% endif %}
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
   <style>
     body { background-color: #f2f9f0; }
@@ -56,7 +106,7 @@
 <body class="text-forest-900 min-h-screen font-sans">
 
   <!-- Nav -->
-  <nav class="bg-forest-700 text-white px-6 py-3 shadow-md border-b border-forest-600">
+  <nav class="site-nav bg-forest-700 text-white px-6 py-3 shadow-md border-b border-forest-600">
     <div class="flex items-center justify-between">
       <a href="/" class="font-serif text-xl font-semibold tracking-tight">Stumbling Book Club</a>
 
@@ -79,6 +129,7 @@
             <button type="submit" title="Preview the site the way regular members see it"
                     class="hover:underline opacity-60 text-xs">Member view</button>
           </form>
+          {{ look_switch("look-select", "opacity-60 text-xs") }}
         {% endif %}
         <a href="/auth/logout" class="hover:underline opacity-60 text-xs">Sign out</a>
       </div>
@@ -115,6 +166,7 @@
           <input type="hidden" name="return_to" value="{{ request.url.path }}" />
           <button type="submit" class="hover:underline opacity-80">Member view</button>
         </form>
+        {{ look_switch("look-select-mobile", "opacity-80") }}
       {% endif %}
       <a href="/auth/logout" class="hover:underline opacity-80">Sign out</a>
     </div>
